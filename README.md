@@ -7,6 +7,10 @@ A security gateway that sits between an AI agent and its MCP servers. One gatewa
 For a short, plain-words summary of what was built, how it was tested and what it still misses, see [WRITEUP.md](WRITEUP.md).
 For a read of the 33 held-out misses and why tenant isolation holds anyway, see [ERROR-ANALYSIS.md](ERROR-ANALYSIS.md).
 
+![The playground: a call to the cloud metadata address is blocked, with the reason and the audit log](docs/images/playground.png)
+
+![The attack suite after a live run: 20 of 20 scripted attacks blocked and 20 of 20 normal calls allowed](docs/images/attacks.png)
+
 ## The problem
 
 MCP servers are easy to write and easy to install, so teams end up wiring agents to servers they did not write. Three things go wrong:
