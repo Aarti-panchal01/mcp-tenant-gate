@@ -277,6 +277,24 @@ The first CI run failed, and it was a real bug: about 1 in 500 random note ids (
 - **Unknown keys are not rate limited** (the bucket is per tenant). DNS rebinding is out of scope: hostnames are not resolved; the egress allowlist is the real control.
 - Cross-tenant filtering only knows ids that came back through the gateway (`resource_out`). Data created outside the gateway is invisible to the ledger.
 
+## The story
+
+**Why I built it.** Teams connect AI agents to tools they didn't write, and one shared server can mix up two customers' data. I wanted one place that checks every request and every answer.
+
+**What I learned**
+
+- Tool descriptions and results are untrusted text, not only what the user types
+- Publishing the misses is useful: more than half of the unseen injections still got through without being withheld
+- Continuous testing found a bug my laptop never showed, because the ids are random
+
+**With more time**
+
+- Support many customers in one running server, with proper sign-in
+- Keep ownership records in a database so they survive a restart
+- Try it in observe mode on someone's real traffic
+
+**Where it stands.** Finished as a work sample. It hasn't been audited.
+
 ## How I would deploy this for a customer
 
 1. **Start in observe mode on their real traffic.** Log what would have been blocked for a week, read the false positives with their team, and tune the rules and `tenants.yaml` before anything is enforced.
