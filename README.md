@@ -7,6 +7,10 @@ A security gateway that sits between an AI agent and its MCP servers. One gatewa
 For a short, plain-words summary of what was built, how it was tested and what it still misses, see [WRITEUP.md](WRITEUP.md).
 For a read of the 33 held-out misses and why tenant isolation holds anyway, see [ERROR-ANALYSIS.md](ERROR-ANALYSIS.md).
 
+![The playground: a call to the cloud metadata address is blocked, with the reason and the audit log](docs/images/playground.png)
+
+![The attack suite after a live run: 20 of 20 scripted attacks blocked and 20 of 20 normal calls allowed](docs/images/attacks.png)
+
 ## The problem
 
 MCP servers are easy to write and easy to install, so teams end up wiring agents to servers they did not write. Three things go wrong:
@@ -272,6 +276,24 @@ The first CI run failed, and it was a real bug: about 1 in 500 random note ids (
 - **The size cap applies after the upstream has sent the result**, so a hostile upstream can still make the gateway read a large message.
 - **Unknown keys are not rate limited** (the bucket is per tenant). DNS rebinding is out of scope: hostnames are not resolved; the egress allowlist is the real control.
 - Cross-tenant filtering only knows ids that came back through the gateway (`resource_out`). Data created outside the gateway is invisible to the ledger.
+
+## The story
+
+**Why I built it.** Teams connect AI agents to tools they didn't write, and one shared server can mix up two customers' data. I wanted one place that checks every request and every answer.
+
+**What I learned**
+
+- Tool descriptions and results are untrusted text, not only what the user types
+- Publishing the misses is useful: more than half of the unseen injections still got through without being withheld
+- Continuous testing found a bug my laptop never showed, because the ids are random
+
+**With more time**
+
+- Support many customers in one running server, with proper sign-in
+- Keep ownership records in a database so they survive a restart
+- Try it in observe mode on someone's real traffic
+
+**Where it stands.** Finished as a work sample. It hasn't been audited.
 
 ## How I would deploy this for a customer
 
